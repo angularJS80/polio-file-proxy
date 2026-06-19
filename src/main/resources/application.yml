@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: polio-file-proxy
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+
+server:
+  port: 8080
+
+cloud:
+  aws:
+    s3:
+      endpoint: https://d3v-okd-s3.ikoob.co.kr
+      bucket: proxy-test
+    credentials:
+      access-key: ${AWS_ACCESS_KEY_ID:proxy-test-api}
+      secret-key: ${AWS_SECRET_ACCESS_KEY:proxy-test-api}
+    region:
+      static: ap-northeast-2
+      auto: false
