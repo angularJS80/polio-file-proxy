@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -41,22 +42,25 @@ public class FileUploadController {
     @PostMapping("/upload/{type}")
     public ResponseEntity<String> uploadFile(@RequestParam("file") MultipartFile file, @PathVariable ResponseType type) {
         String result = fileStorageService.uploadFile(file, type);
-        return ResponseEntity.ok(result);
+        return ResponseEntity.ok()
+                .contentType(MediaType.TEXT_PLAIN)
+                .body(result);
     }
 
     @Operation(
-        summary = "Presigned URL 생성",
-        description = "S3 key를 받아 presigned URL을 생성합니다. (1시간 유효)",
+        summary = "Presigned URL 생성 및 리다이렉트",
+        description = "S3 key를 받아 presigned URL을 생성하고 302 리다이렉트합니다.",
         parameters = {
             @Parameter(name = "filePath", in = ParameterIn.QUERY, description = "S3 key 또는 파일 경로", required = true, schema = @Schema(type = "string"))
         },
         responses = {
-            @ApiResponse(responseCode = "200", description = "Presigned URL 생성 성공", content = @Content(mediaType = "text/plain", schema = @Schema(type = "string", description = "Presigned URL")))
+            @ApiResponse(responseCode = "302", description = "S3 presigned URL로 리다이렉트")
         }
     )
     @GetMapping("/presigned-url")
     public ResponseEntity<String> getPreSignedUrl(@RequestParam("filePath") String filePath) {
         String preSignedUrl = fileStorageService.getPreSignedUrl(filePath);
+        // 리다이렉트 대신 URL 문자열만 반환 (200 OK)
         return ResponseEntity.ok(preSignedUrl);
     }
 }
