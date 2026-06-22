@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>네트워크 강제 테스트</title>
+</head>
+<body>
+
+<h2>네트워크 요청 강제 테스트</h2>
+<p>버튼을 누르면 자바스크립트가 무조건 작동합니다.</p>
+
+<button id="test-btn" style="padding: 10px 20px; font-size: 16px; cursor: pointer;">
+  지금 즉시 API 호출하기
+</button>
+
+<div id="debug-log" style="margin-top: 20px; padding: 15px; background: #eee; border: 1px solid #ccc; font-family: monospace; white-space: pre-wrap;">
+  [로그 대기 중...]
+</div>
+
+<img id="result-img" style="margin-top: 20px; max-width: 400px; display: none;" alt="결과 이미지" />
+
+<script>
+  //document.getElementById('test-btn').addEventListener('click', function() {
+    const logger = document.getElementById('debug-log');
+    const img = document.getElementById('result-img');
+
+    logger.innerText = ">> 버튼 클릭됨! 주소 인코딩 시작...\n";
+
+    // filePath 내에 공백이나 특수문자가 있어도 깨지지 않도록 안전하게 인코딩 처리
+    const apiUrl = "http://localhost:8081/api/v1/files/presigned-url?filePath=23aa05b9-b6e4-45e2-8391-0554ceeaade0.png";
+
+    logger.innerText += ">> 호출 주소: " + apiUrl + "\n";
+    logger.innerText += ">> fetch() 요청 발사! (이제 네트워크 탭을 보세요)\n";
+
+    fetch(apiUrl)
+    .then(res => {
+      logger.innerText += `>> 서버 응답 도착! (상태코드: ${res.status})\n`;
+      if (!res.ok) throw new Error("서버에서 에러를 뱉었습니다.");
+      return res.text();
+    })
+    .then(s3Url => {
+      logger.innerText += ">> S3 주소 획득 완료:\n" + s3Url + "\n";
+      logger.innerText += ">> <img> 태그에 주소 주입 중...\n";
+
+      img.onload = () => logger.innerText += ">> 🎉 성공: 이미지가 화면에 표시되었습니다!";
+      img.onerror = () => logger.innerText += ">> ❌ 실패: S3 주소는 가져왔으나 이미지를 열 수 없습니다 (CORS 또는 파일 포맷 문제).";
+
+      alert(s3Url);
+      img.src = s3Url;
+      img.style.display = "block";
+    })
+    .catch(err => {
+      logger.innerText += ">> ❌ 자바스크립트 예외 발생: " + err.message + "\n";
+      console.error(err);
+    });
+  //});
+</script>
+
+</body>
+</html>

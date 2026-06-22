@@ -5,9 +5,14 @@ spring:
     multipart:
       max-file-size: 100MB
       max-request-size: 100MB
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8089/realms/polio
 
 server:
-  port: 8080
+  port: 8081
 
 springdoc:
   api-docs:
